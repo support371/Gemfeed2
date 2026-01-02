@@ -1,9 +1,7 @@
 """# api/index.py
-# Vercel serverless function entry — imports and exposes the Flask app from app.py
+# Vercel serverless function entry — imports and exposes the Flask app from src/app.py
 
-from app import app  # import the Flask app object from app.py
+from src.app import app
 
 # Export both names commonly recognized by WSGI runtimes
 application = app
-# 'app' is available by import above
-"""
