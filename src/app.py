@@ -5,12 +5,16 @@ from database import init_db, get_db_connection
 from rss_parser import parse_feeds, get_rss_feeds, add_rss_feed, remove_rss_feed
 from ai_summary import generate_summary
 from telegram_bot import send_to_telegram
+from auth import auth_bp, login_required
 
 # Configure logging
 logging.basicConfig(level=logging.DEBUG)
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder='../templates')
 app.secret_key = os.environ.get("SESSION_SECRET", "dev-secret-key-change-in-production")
+
+# Register the auth blueprint
+app.register_blueprint(auth_bp)
 
 # Initialize database
 init_db()
@@ -21,6 +25,7 @@ def landing():
     return render_template('landing.html')
 
 @app.route('/dashboard')
+@login_required
 def dashboard():
     """Main dashboard showing RSS items for review"""
     try:
@@ -58,6 +63,7 @@ def dashboard():
         return render_template('dashboard.html', items=[])
 
 @app.route('/generate_suggestion/<int:item_id>')
+@login_required
 def generate_suggestion(item_id):
     """Generate AI suggestion for a specific item"""
     try:
@@ -87,6 +93,7 @@ def generate_suggestion(item_id):
         return jsonify({'error': str(e)}), 500
 
 @app.route('/approve/<int:item_id>', methods=['POST'])
+@login_required
 def approve(item_id):
     """Approve an item and send to Telegram"""
     try:
@@ -126,6 +133,7 @@ def approve(item_id):
         return redirect(url_for('dashboard'))
 
 @app.route('/reject/<int:item_id>', methods=['POST'])
+@login_required
 def reject(item_id):
     """Reject an item (delete it)"""
     try:
@@ -142,12 +150,14 @@ def reject(item_id):
         return redirect(url_for('dashboard'))
 
 @app.route('/feeds')
+@login_required
 def manage_feeds():
     """RSS feed management page"""
     feeds = get_rss_feeds()
     return render_template('feed.html', feeds=feeds)
 
 @app.route('/add_feed', methods=['POST'])
+@login_required
 def add_feed():
     """Add a new RSS feed"""
     feed_url = request.form.get('feed_url', '').strip()
@@ -170,6 +180,7 @@ def add_feed():
     return redirect(url_for('manage_feeds'))
 
 @app.route('/remove_feed/<int:feed_id>', methods=['POST'])
+@login_required
 def remove_feed(feed_id):
     """Remove an RSS feed"""
     try:
@@ -185,6 +196,7 @@ def remove_feed(feed_id):
     return redirect(url_for('manage_feeds'))
 
 @app.route('/refresh_feeds', methods=['POST'])
+@login_required
 def refresh_feeds():
     """Manually refresh all RSS feeds"""
     try:
