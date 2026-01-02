@@ -1,0 +1,15 @@
+# Environments
+.env
+.venv
+venv/
+__pycache__/
+
+# Database
+database.db
+
+# Logs
+*.log
+
+# IDE
+.idea/
+.vscode/
